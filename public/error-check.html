@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error Check - Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .check-item {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border-left: 4px solid #007bff;
+        }
+        .success { border-left-color: #28a745; }
+        .error { border-left-color: #dc3545; }
+        .warning { border-left-color: #ffc107; }
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Dashboard Error Check</h1>
+    <div id="checks"></div>
+
+    <script>
+        const checks = [];
+        const container = document.getElementById('checks');
+
+        // Check 1: API Base URL
+        function checkAPI() {
+            const check = document.createElement('div');
+            check.className = 'check-item';
+            fetch('/api/filters')
+                .then(res => {
+                    if (res.ok) {
+                        check.classList.add('success');
+                        check.innerHTML = '<strong>✓ API Connection</strong><br>Successfully connected to backend API';
+                    } else {
+                        check.classList.add('error');
+                        check.innerHTML = '<strong>✗ API Connection</strong><br>Failed to connect. Status: ' + res.status;
+                    }
+                })
+                .catch(err => {
+                    check.classList.add('error');
+                    check.innerHTML = '<strong>✗ API Connection</strong><br>Error: ' + err.message;
+                })
+                .finally(() => container.appendChild(check));
+        }
+
+        // Check 2: Required Elements
+        function checkElements() {
+            const required = ['statTotal', 'statIntensity', 'statLikelihood', 'statRelevance', 
+                            'activeFilters', 'matchCount', 'chartIntensityTopic', 
+                            'chartLikelihoodRelevance', 'chartIntensityYear', 'chartRegionIntensity'];
+            const missing = required.filter(id => !document.getElementById(id));
+            
+            const check = document.createElement('div');
+            check.className = 'check-item';
+            if (missing.length === 0) {
+                check.classList.add('success');
+                check.innerHTML = '<strong>✓ HTML Elements</strong><br>All required elements found';
+            } else {
+                check.classList.add('error');
+                check.innerHTML = '<strong>✗ HTML Elements</strong><br>Missing: ' + missing.join(', ');
+            }
+            container.appendChild(check);
+        }
+
+        // Check 3: Chart.js
+        function checkChartJS() {
+            const check = document.createElement('div');
+            check.className = 'check-item';
+            if (typeof Chart !== 'undefined') {
+                check.classList.add('success');
+                check.innerHTML = '<strong>✓ Chart.js</strong><br>Chart.js library loaded successfully';
+            } else {
+                check.classList.add('error');
+                check.innerHTML = '<strong>✗ Chart.js</strong><br>Chart.js library not loaded';
+            }
+            container.appendChild(check);
+        }
+
+        // Check 4: Bootstrap Icons
+        function checkIcons() {
+            const check = document.createElement('div');
+            check.className = 'check-item';
+            const testIcon = document.createElement('i');
+            testIcon.className = 'bi bi-check';
+            document.body.appendChild(testIcon);
+            const computed = window.getComputedStyle(testIcon);
+            if (computed.fontFamily.includes('bootstrap-icons')) {
+                check.classList.add('success');
+                check.innerHTML = '<strong>✓ Bootstrap Icons</strong><br>Icons library loaded';
+            } else {
+                check.classList.add('warning');
+                check.innerHTML = '<strong>⚠ Bootstrap Icons</strong><br>Icons may not be loading correctly';
+            }
+            document.body.removeChild(testIcon);
+            container.appendChild(check);
+        }
+
+        // Run all checks
+        window.addEventListener('DOMContentLoaded', () => {
+            checkElements();
+            checkChartJS();
+            checkIcons();
+            checkAPI();
+        });
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Analytics Dashboard - Global Insights</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+      :root {
+        --primary: #7367f0;
+        --primary-dark: #5e50ee;
+        --success: #28c76f;
+        --warning: #ff9f43;
+        --danger: #ea5455;
+        --info: #00cfe8;
+        --dark: #283046;
+        --dark-light: #3b4253;
+        --text-primary: #b4b7bd;
+        --text-secondary: #82868b;
+        --border-color: #3b4253;
+        --bg-primary: #283046;
+        --bg-secondary: #161d31;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background: linear-gradient(135deg, #161d31 0%, #1a2332 100%);
+        color: var(--text-primary);
+        font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        min-height: 100vh;
+        padding: 0;
+      }
+
+      /* Header */
+      .dashboard-header {
+        background: var(--bg-primary);
+        border-bottom: 1px solid var(--border-color);
+        padding: 1.5rem 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
+      }
+
+      .dashboard-header h1 {
+        color: #fff;
+        font-size: 1.75rem;
+        font-weight: 600;
+        margin: 0;
+      }
+
+      .dashboard-header p {
+        color: var(--text-secondary);
+        margin: 0.25rem 0 0 0;
+        font-size: 0.875rem;
+      }
+
+      /* Stats Cards */
+      .stat-card {
+        background: var(--bg-primary);
+        border: 1px solid var(--border-color);
+        border-radius: 0.5rem;
+        padding: 1.5rem;
+        height: 100%;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: var(--card-color);
+      }
+
+      .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        border-color: var(--card-color);
+      }
+
+      .stat-card.primary { --card-color: var(--primary); }
+      .stat-card.success { --card-color: var(--success); }
+      .stat-card.warning { --card-color: var(--warning); }
+      .stat-card.info { --card-color: var(--info); }
+
+      .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+        background: rgba(115, 103, 240, 0.1);
+        color: var(--card-color);
+      }
+
+      .stat-value {
+        font-size: 2rem;
+        font-weight: 600;
+        color: #fff;
+        margin: 0.5rem 0;
+        line-height: 1.2;
+      }
+
+      .stat-label {
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin: 0;
+      }
+
+      .stat-change {
+        font-size: 0.75rem;
+        margin-top: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+      }
+
+      .stat-change.positive { color: var(--success); }
+      .stat-change.negative { color: var(--danger); }
+
+      /* Cards */
+      .card {
+        background: var(--bg-primary);
+        border: 1px solid var(--border-color);
+        border-radius: 0.5rem;
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+        transition: all 0.3s ease;
+      }
+
+      .card:hover {
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+      }
+
+      .card-header {
+        background: transparent;
+        border-bottom: 1px solid var(--border-color);
+        padding: 1.25rem 1.5rem;
+        font-weight: 600;
+        color: #fff;
+      }
+
+      .card-body {
+        padding: 1.5rem;
+      }
+
+      /* Form Controls */
+      .form-label {
+        color: var(--text-primary);
+        font-size: 0.875rem;
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+      }
+
+      .form-select,
+      .form-control {
+        background-color: var(--bg-secondary);
+        color: var(--text-primary);
+        border: 1px solid var(--border-color);
+        border-radius: 0.375rem;
+        padding: 0.5rem 0.75rem;
+        font-size: 0.875rem;
+        transition: all 0.2s ease;
+      }
+
+      .form-select:focus,
+      .form-control:focus {
+        background-color: var(--bg-secondary);
+        color: var(--text-primary);
+        border-color: var(--primary);
+        box-shadow: 0 0 0 0.2rem rgba(115, 103, 240, 0.25);
+        outline: none;
+      }
+
+      .form-select option {
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+      }
+
+      /* Buttons */
+      .btn {
+        border-radius: 0.375rem;
+        font-weight: 500;
+        padding: 0.5rem 1.25rem;
+        transition: all 0.2s ease;
+      }
+
+      .btn-primary {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: #fff;
+      }
+
+      .btn-primary:hover {
+        background: var(--primary-dark);
+        border-color: var(--primary-dark);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(115, 103, 240, 0.4);
+      }
+
+      .btn-outline-primary {
+        border-color: var(--primary);
+        color: var(--primary);
+      }
+
+      .btn-outline-primary:hover {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: #fff;
+      }
+
+      /* Badges */
+      .badge-filter {
+        background: rgba(115, 103, 240, 0.2);
+        color: var(--primary);
+        border: 1px solid rgba(115, 103, 240, 0.3);
+        padding: 0.375rem 0.75rem;
+        border-radius: 0.375rem;
+        font-size: 0.75rem;
+        font-weight: 500;
+        margin-right: 0.5rem;
+        margin-bottom: 0.5rem;
+        display: inline-block;
+      }
+
+      /* Filters Section */
+      .filters-section {
+        background: var(--bg-primary);
+        border: 1px solid var(--border-color);
+        border-radius: 0.5rem;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+      }
+
+      /* Loading State */
+      .loading {
+        opacity: 0.6;
+        pointer-events: none;
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        .dashboard-header {
+          padding: 1rem;
+        }
+
+        .stat-value {
+          font-size: 1.5rem;
+        }
+      }
+
+      /* Chart Container */
+      .chart-container {
+        position: relative;
+        height: 300px;
+        width: 100%;
+      }
+
+      .chart-container canvas {
+        max-height: 100%;
+      }
+
+      /* Active Filters Card */
+      .active-filters-card {
+        background: linear-gradient(135deg, rgba(115, 103, 240, 0.1) 0%, rgba(115, 103, 240, 0.05) 100%);
+        border: 1px solid rgba(115, 103, 240, 0.2);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Header -->
+    <div class="dashboard-header">
+      <div class="container-fluid">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+          <div>
+            <h1><i class="bi bi-graph-up-arrow me-2"></i>Analytics Dashboard</h1>
+            <p>Global Insights & Data Visualization</p>
+          </div>
+          <button id="resetFilters" class="btn btn-outline-primary">
+            <i class="bi bi-arrow-clockwise me-2"></i>Reset Filters
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="container-fluid px-4 pb-4">
+      <!-- Stats Cards -->
+      <div class="row g-3 mb-4" id="statsCards">
+        <div class="col-6 col-lg-3">
+          <div class="stat-card primary">
+            <div class="stat-icon">
+              <i class="bi bi-file-earmark-text"></i>
+            </div>
+            <div class="stat-label">Total Records</div>
+            <div class="stat-value" id="statTotal">0</div>
+            <div class="stat-change positive">
+              <i class="bi bi-arrow-up"></i>
+              <span>All data</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="stat-card success">
+            <div class="stat-icon" style="background: rgba(40, 199, 111, 0.1); color: var(--success);">
+              <i class="bi bi-speedometer2"></i>
+            </div>
+            <div class="stat-label">Avg Intensity</div>
+            <div class="stat-value" id="statIntensity">0</div>
+            <div class="stat-change positive">
+              <i class="bi bi-graph-up"></i>
+              <span>Average</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="stat-card warning">
+            <div class="stat-icon" style="background: rgba(255, 159, 67, 0.1); color: var(--warning);">
+              <i class="bi bi-star-fill"></i>
+            </div>
+            <div class="stat-label">Avg Likelihood</div>
+            <div class="stat-value" id="statLikelihood">0</div>
+            <div class="stat-change positive">
+              <i class="bi bi-trending-up"></i>
+              <span>Score</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="stat-card info">
+            <div class="stat-icon" style="background: rgba(0, 207, 232, 0.1); color: var(--info);">
+              <i class="bi bi-bullseye"></i>
+            </div>
+            <div class="stat-label">Avg Relevance</div>
+            <div class="stat-value" id="statRelevance">0</div>
+            <div class="stat-change positive">
+              <i class="bi bi-activity"></i>
+              <span>Metric</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filters Section -->
+      <div class="row g-3 mb-4">
+        <div class="col-12 col-xl-9">
+          <div class="filters-section">
+            <h6 class="mb-3 text-white">
+              <i class="bi bi-funnel me-2"></i>Filters
+            </h6>
+            <div class="row g-2">
+              <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                <label class="form-label">End Year</label>
+                <select id="filterEndYear" class="form-select form-select-sm">
+                  <option value="">All Years</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                <label class="form-label">Topic</label>
+                <select id="filterTopic" class="form-select form-select-sm">
+                  <option value="">All Topics</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                <label class="form-label">Sector</label>
+                <select id="filterSector" class="form-select form-select-sm">
+                  <option value="">All Sectors</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                <label class="form-label">Region</label>
+                <select id="filterRegion" class="form-select form-select-sm">
+                  <option value="">All Regions</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                <label class="form-label">PEST</label>
+                <select id="filterPestle" class="form-select form-select-sm">
+                  <option value="">All PEST</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                <label class="form-label">Source</label>
+                <select id="filterSource" class="form-select form-select-sm">
+                  <option value="">All Sources</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                <label class="form-label">SWOT</label>
+                <select id="filterSwot" class="form-select form-select-sm">
+                  <option value="">All SWOT</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                <label class="form-label">Country</label>
+                <select id="filterCountry" class="form-select form-select-sm">
+                  <option value="">All Countries</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                <label class="form-label">City</label>
+                <select id="filterCity" class="form-select form-select-sm">
+                  <option value="">All Cities</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-xl-3">
+          <div class="card active-filters-card h-100">
+            <div class="card-header">
+              <h6 class="mb-0">
+                <i class="bi bi-funnel-fill me-2"></i>Active Filters
+              </h6>
+            </div>
+            <div class="card-body">
+              <div class="mb-3">
+                <small class="text-secondary d-block mb-2">Selected Filters</small>
+                <div id="activeFilters" class="d-flex flex-wrap"></div>
+                <div id="noFilters" class="text-secondary small mt-2">
+                  <i class="bi bi-info-circle me-1"></i>No filters applied
+                </div>
+              </div>
+              <div class="border-top pt-3">
+                <small class="text-secondary d-block mb-2">Matching Records</small>
+                <h2 class="text-white mb-0" id="matchCount">0</h2>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Section -->
+      <div class="row g-3">
+        <div class="col-12 col-xl-6">
+          <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <h6 class="mb-0">
+                <i class="bi bi-bar-chart-fill me-2 text-primary"></i>Intensity by Topic
+              </h6>
+              <small class="text-secondary">Average intensity</small>
+            </div>
+            <div class="card-body">
+              <div class="chart-container">
+                <canvas id="chartIntensityTopic"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-xl-6">
+          <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <h6 class="mb-0">
+                <i class="bi bi-bubble-chart-fill me-2 text-success"></i>Likelihood vs Relevance
+              </h6>
+              <small class="text-secondary">By Country (bubble size = intensity)</small>
+            </div>
+            <div class="card-body">
+              <div class="chart-container">
+                <canvas id="chartLikelihoodRelevance"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-xl-6">
+          <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <h6 class="mb-0">
+                <i class="bi bi-graph-up me-2 text-warning"></i>Intensity Over Time
+              </h6>
+              <small class="text-secondary">By End Year</small>
+            </div>
+            <div class="card-body">
+              <div class="chart-container">
+                <canvas id="chartIntensityYear"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-xl-6">
+          <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <h6 class="mb-0">
+                <i class="bi bi-bar-chart-line me-2 text-info"></i>Top Regions by Intensity
+              </h6>
+              <small class="text-secondary">Average intensity</small>
+            </div>
+            <div class="card-body">
+              <div class="chart-container">
+                <canvas id="chartRegionIntensity"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="dashboard.js"></script>
+  </body>
+</html>
